@@ -2,7 +2,7 @@
 // {n}-style names in braces are filled in by the page: keep them as they are.
 SHOP.tl = {
   // header and tabs
-  "Our food": "Mga putahe", "Menu": "Menu", "Daniel": "Si Daniel", "Reviews": "Mga puna", "Past orders": "Mga dating order", "Owner sign in": "Sign in ng may-ari",
+  "Our food": "Mga putahe", "Menu": "Menu", "Daniel": "Si Daniel", "Reviews": "Mga puna", "Past orders": "Mga dating order", "Owner sign in": "Sign in ng may-ari", "Privacy policy": "Patakaran sa privacy",
   // customer account
   "Sign in": "Mag-sign in", "Sign out": "Mag-sign out", "Signing in": "Nagsa-sign in", "Continue with Google": "Magpatuloy gamit ang Google", "Signed in as {email}": "Naka-sign in bilang {email}", "Your account, {email}": "Account mo, {email}", "Paid": "Bayad na",
   "Sign in to see all your orders on any phone or computer. We only use your name and email for your orders.": "Mag-sign in para makita ang lahat ng order mo sa kahit anong cellphone o computer. Ginagamit lang namin ang pangalan at email mo para sa mga order mo.",
