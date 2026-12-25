@@ -2,7 +2,7 @@
 // {n}-style names in braces are filled in by the page: keep them as they are.
 SHOP.tl = {
   // header and tabs
-  "Our food": "Mga putahe", "Menu": "Menu", "Daniel": "Si Daniel", "Reviews": "Mga puna", "Past orders": "Mga dating order", "Order": "Umorder", "Home": "Simula", "Past": "Dati",
+  "Our food": "Mga putahe", "Menu": "Menu", "Daniel": "Si Daniel", "Reviews": "Mga puna", "Past orders": "Mga dating order", "Owner sign in": "Sign in ng may-ari", "Order": "Umorder", "Home": "Simula", "Past": "Dati",
   "Taste 'n Joy, back to top": "Taste 'n Joy, balik sa itaas", "Quick links": "Mga shortcut", "Language": "Wika",
   // hero
   "Sisig and": "Sisig at", "kare-kare": "kare-kare", ", by the tub or by the tray": ", isang tub man o isang buong tray",
