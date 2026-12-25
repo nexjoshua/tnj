@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taste 'n Joy</title>
+<meta name="claude:search" content="Website for Taste 'n Joy, a Filipino home-cooked food business. The shop's own photographs of sisig and kare-kare are shown in 3D, tilting and moving into close-up as you scroll. The story of each dish unfolds on scroll, the cook is introduced, and real customer chats can be browsed and opened. Everything switches between English and Tagalog. A menu lists prices by size, a planner suggests trays for any number of people, and an order form writes a message to send in chat. Past orders can be repeated, and it installs to a phone like an app. Deep oxblood and white, fine-dining style.">
+<meta name="description" content="Sisig, kare-kare and dinakdakan by Taste 'n Joy. Solo tubs from ₱180, family and party trays.">
+<meta name="theme-color" content="#3a0d11"><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<style>
+@font-face{font-family:Ysabeau;src:url(fonts/ysabeau.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Ysabeau;src:url(fonts/ysabeau-ext.woff2);font-weight:100 900;font-display:swap;unicode-range:U+20A0-20C0,U+0100-02BA}
+/* one palette in both themes */
+:root{color-scheme:light;--ox:#3a0d11;--ink:#24100e;--soft:#6d5854;--line:#24100e2b;--g:max(5.5vw,22px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:#fff;color:var(--ink);font:400 19px/1.55 Ysabeau,"Gill Sans",Optima,sans-serif;font-feature-settings:"lnum";overflow-x:clip}
+h1,h2,h3{font-weight:300;line-height:1.08;letter-spacing:-.012em;margin:0;text-wrap:balance}h1{font-size:clamp(42px,5.4vw,84px)}h2{font-size:clamp(36px,4.2vw,62px)}h3{font-size:27px;font-weight:400}p{margin:1em 0 0;max-width:32em}
+a{color:inherit}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 30px;border:1px solid var(--ox);border-radius:2px;background:var(--ox);color:#fff;font-weight:500;text-decoration:none;transition:background .2s,color .2s}.btn:hover{background:#561a1f}
+.btn[disabled]{opacity:.45;cursor:default}.line{background:none;color:var(--ox)}.line:hover{background:var(--ox);color:#fff}.dark .btn{background:#fff;color:var(--ox);border-color:#fff}.dark .btn:hover{background:#f1dfd8}
+.dark{background:var(--ox);color:#fff}.row{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;margin-top:34px}.up{position:relative;z-index:2}
+.text{font-weight:500;text-underline-offset:6px;text-decoration-thickness:1px;padding:12px 0}
+#gl{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
+.has3d .still{display:none}.still{width:100%;height:100%;object-fit:contain}
+@media(max-width:480px){body{font-size:18px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head><body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<style>
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:clamp(18px,2.8vw,42px);height:84px;padding:0 var(--g);color:#fff;transition:background .25s,color .25s}
+header img{height:62px;display:block;transition:filter .25s}header a{text-decoration:none;font-weight:500;padding:10px 0}header nav{display:flex;gap:inherit;margin-left:auto}header nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+header .ord{border:1px solid currentColor;border-radius:2px;padding:8px 22px}header:not(.on){background:linear-gradient(#3a0d11e6,#3a0d1100)}header.deep{background:#3a0d11f5!important}header.on{background:#fffffff7;color:var(--ink);box-shadow:0 1px 0 var(--line)}header.on img{filter:brightness(0)}
+.lang{display:flex;gap:14px}.lang button{border:0;border-bottom:1px solid transparent;background:none;padding:0;min-height:44px;opacity:.72}.lang [aria-pressed=true]{opacity:1;font-weight:600;border-color:currentColor}
+@media(max-width:1080px){header nav{display:none}.lang{margin-left:auto}}@media(max-width:800px){header{height:74px}header img{height:54px}}
+</style>
+<header id="top"><a href="#hero" style="padding:0"><img src="media/wordmark.svg" alt="Taste 'n Joy, back to top"></a>
+<nav><a href="#story">Our food</a><a href="#menu">Menu</a><a href="#cook">Daniel</a><a href="#words">Reviews</a><a href="#past">Past orders</a></nav><div class="lang" role="group" aria-label="Language"><button data-l="en" lang="en">English</button><button data-l="tl" lang="tl">Tagalog</button></div><a class="ord" href="#order">Order <span class="count"></span></a></header>
+<style>
+#tabs{display:none}
+@media(max-width:800px){body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}header .ord{display:none}
+#tabs{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:#fffffff7;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}#tabs a{position:relative;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1.3;text-decoration:none;color:var(--soft)}#tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current]{color:var(--ox);font-weight:600}#tabs [aria-current]::before{content:"";position:absolute;top:-1px;left:25%;right:25%;height:2px;background:var(--ox)}#tabs .count:not(:empty){position:absolute;top:6px;left:calc(50% + 7px);min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--ox);color:#fff;font-size:13px;line-height:19px;text-align:center;font-weight:600}}
+</style>
+<nav id="tabs" aria-label="Quick links"><a href="#hero"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a><a href="#menu"><svg viewBox="0 0 24 24"><path d="M4 10h16l-2 8H6zM7 10c0-7 10-7 10 0M9 14h6"/></svg>Menu</a><a href="#order"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 12H4zM9 8a3 3 0 0 1 6 0"/></svg>Order<span class="count"></span></a><a href="#past"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Past</a></nav>
+
+<style>
+#hero{height:100vh;height:100svh;min-height:620px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:center;padding:84px 0 0 var(--g);overflow:clip}
+#hero .stage{height:78%;margin-right:-7vw}#hero p{font-size:21px;color:#f3dfd9}
+@media(max-width:800px){#hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:104px 0 0 var(--g)}#hero .up{padding-right:var(--g)}#hero{height:calc(100svh - 62px)}#hero .stage{height:100%;margin:0 -16vw 0 -4vw}#hero p{font-size:18px}.dark .row{margin-top:24px}}
+</style>
+<main><section id="hero" class="dark"><div class="up"><h1>Sisig and <span style="white-space:nowrap">kare-kare</span>, by the tub or by the tray</h1><p>Home-cooked Filipino food for one, for the family, or for a table of ten.</p>
+<div class="row"><a class="btn" href="#menu">View the menu</a><a class="text" href="#plan">Plan for a group</a></div></div>
+<div class="stage"><img class="still" src="media/sisig.jpg" alt=""></div></section>
+
+<style>
+#detail{height:480vh}#detail .in{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);z-index:2}
+#detail .say{background:var(--ox);display:flex;flex-direction:column;justify-content:center;padding:84px 5vw 0 var(--g)}#detail ol{list-style:none;padding:0;margin:44px 0 0}
+#detail li{padding:18px 0;border-top:1px solid #ffffff30;color:#d9b9b1;transition:color .35s}#detail li h3{font-weight:300}#detail li p{margin:0;display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s}#detail li p span{overflow:hidden}#detail li.on{color:#fff}#detail li.on p{grid-template-rows:1fr}
+@media(max-width:800px){#detail .in{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#detail .say{order:2;padding:22px var(--g) 74px;display:block;min-height:310px}#detail ol{margin:16px 0 0;display:grid}#detail li{grid-area:1/1;opacity:0;visibility:hidden}#detail li.on{opacity:1;visibility:visible}}
+</style>
+<section id="detail" class="dark"><div class="in"><div class="say"><h2>The sisig</h2><ol id="steps">
+<li><h3>Chicharon</h3><p><span>Big crisp pieces and fine crumbs over chopped pork, onion and siling haba.</span></p></li>
+<li><h3>Mayo</h3><p><span>Drawn across in fine lines, so there is some in every spoonful.</span></p></li>
+<li><h3>Siling haba</h3><p><span>Fresh green slices, laid over the mayo.</span></p></li>
+<li><h3>Calamansi and labuyo</h3><p><span>Left whole on top. Squeeze the calamansi over, and take the heat as far as you like.</span></p></li></ol></div>
+<div class="stage"><img class="still" style="object-fit:cover" src="media/sisig.jpg" alt=""></div></div></section>
+
+<style>
+#karekare{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);align-items:center;gap:5vw;padding:clamp(70px,10vw,150px) var(--g) clamp(70px,10vw,150px) 0;overflow:clip}#karekare .stage{height:min(80vh,54vw);margin-left:-5vw}
+@media(max-width:800px){#karekare{grid-template-columns:minmax(0,1fr);padding-left:var(--g);gap:26px}#karekare .stage{height:82vw;margin:0 -6vw 0 -18vw;order:-1}}
+</style>
+<section id="karekare"><div class="stage"><img class="still" src="media/kare.jpg" alt=""></div><div class="up"><h2>The kare-kare</h2><p>A thick peanut sauce over meat, eggplant, string beans and pechay. Keep plenty of rice ready.</p><p style="color:var(--soft)">Contains peanuts.</p></div></section>
+
+<style>
+#story{height:560vh}#story .in{position:sticky;top:0;height:100vh;height:100svh;z-index:2;overflow:clip}
+#story .pics,#story figure{position:absolute;inset:0;margin:0}#story figure{opacity:var(--in,0)}#story figure:first-child{--in:1}
+#story canvas,#story .last{position:absolute;width:max(100vw,177.8vh);width:max(100vw,177.8svh);aspect-ratio:16/9;left:calc(50% + 20vw);top:50%;transform:translate(-50%,-50%)}
+#story .in::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#3a0d11 0,#3a0d11f5 26%,#3a0d11a6 38%,#3a0d1100 55%),linear-gradient(0deg,#1d0508b3,#1d050800 26%);pointer-events:none}
+#story .say{position:absolute;z-index:1;inset:84px auto 0 var(--g);width:min(31vw,470px);display:grid}#story article{grid-area:1/1;align-self:center;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}#story article.on{opacity:1;visibility:visible}
+#story .top{margin:0 0 6px;font-size:18px;color:#e6bfb2}#story h2{font-size:clamp(70px,8.2vw,150px);line-height:.94;letter-spacing:-.03em;margin-left:-.04em;white-space:nowrap}
+#story dl{display:grid;margin:clamp(30px,4.4vh,54px) 0 0;min-height:190px}#story dl div{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .4s,transform .5s,visibility .4s}#story dl div.on{opacity:1;visibility:visible;transform:none}
+#story dt{font-size:18px;color:#e6bfb2}#story dd{margin:8px 0 0;font-size:clamp(22px,1.75vw,29px);line-height:1.36;font-weight:350}
+#story .ticks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;max-width:330px}#story .ticks i{height:2px;background:#ffffff38;position:relative}#story .ticks i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(var(--f,0));transform-origin:0 0}
+@media(max-width:800px),(max-aspect-ratio:1/1){#story canvas,#story .last{width:max(168vw,84vh);width:max(168vw,84svh);left:50%;top:64px;transform:translateX(-50%);-webkit-mask:linear-gradient(#000 80%,#0000 99%);mask:linear-gradient(#000 80%,#0000 99%)}#story .in::after{background:linear-gradient(0deg,#3a0d11 0,#3a0d11 34%,#3a0d11cc 43%,#3a0d1100 56%)}#story .say{inset:auto var(--g) 84px;width:auto}#story article{align-self:end}#story h2{font-size:clamp(62px,19vw,92px)}#story .top{font-size:16px;margin:0}#story dl{min-height:148px;margin-top:18px}#story dt{font-size:16px}#story dd{font-size:20px;margin-top:4px;line-height:1.38}#story .ticks{margin-top:14px;max-width:none}}
+@media(min-width:801px) and (max-aspect-ratio:1/1){#story canvas,#story .last{width:max(150vw,100vh)}#story .say{bottom:60px}#story h2{font-size:120px}#story dd{font-size:26px}}
+@media(max-width:800px) and (max-height:640px){#story .top{display:none}#story .in::after{background:linear-gradient(0deg,#3a0d11 0,#3a0d11 46%,#3a0d11cc 54%,#3a0d1100 66%)}#story h2{font-size:54px}#story dl{min-height:132px;margin-top:10px}#story dd{font-size:18px}}
+</style>
+<section id="story" class="dark"><div class="in"><div class="pics"><figure data-f="sisig"><img class="last" src="media/story-sisig/048.webp" alt="Sisig coming together in a cast iron pan"></figure><figure data-f="kare"><img class="last" src="media/story-kare/048.webp" alt="Kare-kare coming together in a pot"></figure></div>
+<div class="say"><article class="on"><p class="top">The story of each dish</p><h2>Sisig</h2><dl><div class="on"><dt>Where it comes from</dt><dd>Pampanga. The word was already in a Kapampangan dictionary in 1732, when it meant a sour salad.</dd></div><div><dt>How it changed</dt><dd>In 1974, Aling Lucing of Angeles City grilled and chopped pork for it. That became the sisig we know today.</dd></div><div><dt>How to eat it</dt><dd>Squeeze the calamansi, mix everything while it is hot, then have it with rice or as pulutan.</dd></div></dl><div class="ticks" aria-hidden="true"><i></i><i></i><i></i></div></article>
+<article><p class="top">The story of each dish</p><h2>Kare-kare</h2><dl><div class="on"><dt>When we have it</dt><dd>It has long been a dish for fiestas and big family tables.</dd></div><div><dt>What makes it</dt><dd>Ground peanuts make the sauce thick. Traditionally, annatto gives it the orange color.</dd></div><div><dt>How to eat it</dt><dd>Spoon the sauce over plenty of rice. Many Filipinos like a little bagoong on the side.</dd></div></dl><div class="ticks" aria-hidden="true"><i></i><i></i><i></i></div></article></div></div></section>
+
+<style>
+#menu{padding:clamp(100px,9vw,140px) var(--g) clamp(70px,7vw,110px);background:#f4f1f0}#menu .up{max-width:1240px;margin:auto}#menu h2{margin-bottom:12px}
+#sizes,.dish{display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,2fr) minmax(0,3fr) minmax(0,3.7fr);column-gap:20px}
+#sizes{align-items:end}#sizes .stage{height:clamp(170px,23vw,330px)}#sizes div{text-align:center}#sizes b{display:block;font-weight:500;font-size:21px}#sizes small,.dish small{font-size:16px;color:var(--soft)}#sizes>p{align-self:center;margin:0}
+.dish{border-top:1px solid var(--line);padding:26px 0;align-items:center}.dish:first-child{margin-top:34px}.dish:last-child{border-bottom:1px solid var(--line)}
+.cell{text-align:center}.cell .btn{min-width:min(100%,132px);min-height:50px;padding:6px 14px;font-size:20px}.cell .n{display:block;min-height:24px;margin-top:5px;font-size:16px;color:var(--soft)}
+.dish img{display:block;width:100%;max-width:210px;aspect-ratio:1.3;object-fit:cover;margin-top:12px}
+@media(max-width:800px){#sizes{grid-template-columns:2.7fr 3fr 3.5fr;column-gap:6px;align-items:start}#sizes>p{grid-column:1/-1}#sizes .stage{height:42vw}#sizes b{font-size:16.5px;white-space:nowrap}#sizes small{font-size:14px;line-height:1.3;display:block}.dish{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}.dish>div:first-child{grid-column:1/-1}.cell .btn{width:100%;min-width:0}.cell .n:empty::after{content:attr(data-s)}}
+</style>
+<section id="menu"><div class="up"><h2>Menu</h2>
+<style>
+#plan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 40px;align-items:center;margin:30px 0 26px;padding:24px 0;border-block:1px solid var(--line);scroll-margin-top:120px}#plan .ask{display:flex;align-items:center;gap:20px}#plan p{margin:0}#plan b{font-weight:500;font-size:21px}#plan .text{border:0;background:none;padding:0;min-height:44px;font-weight:400;color:var(--soft);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+@media(max-width:800px){#plan{grid-template-columns:minmax(0,1fr);gap:12px}#plan .ask{justify-content:space-between}}
+</style>
+<div id="plan"><div class="ask"><span id="eatl">How many people?</span><span class="qty"><button data-e="-1" aria-label="One less person">−</button><output id="eat" aria-labelledby="eatl"></output><button data-e="1" aria-label="One more person">+</button></span></div><div><p aria-live="polite"><b id="mix"></b><br><span id="cost"></span></p><button class="text" id="swap"></button></div><button class="btn" id="addmix">Add to order</button></div>
+<div id="sizes"><p>Or choose a price to add one.</p><div><div class="stage"></div><b>Solo tub</b><small>Good for 1</small></div><div><div class="stage"></div><b>Family size</b><small>Good for 4 to 5</small></div><div><div class="stage"></div><b>Party size</b><small>Good for 8 to 10</small></div></div>
+<div id="list"></div><div class="row" id="go" hidden><p id="said" style="margin:0" aria-live="polite"></p><a class="btn" href="#order">Review your order</a></div></div></section>
+
+<style>
+#kitchen{position:relative;z-index:2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(12px,1.8vw,28px);padding:clamp(80px,9vw,140px) var(--g);background:#fff}#kitchen figure{margin:0}#kitchen img{width:100%;height:100%;object-fit:cover;display:block}
+#kitchen figure:nth-child(1){grid-column:1/6;grid-row:1/3}#kitchen figure:nth-child(2){grid-column:6/13;aspect-ratio:1.45}#kitchen figure:nth-child(3){grid-column:6/10;aspect-ratio:1}#kitchen div{grid-column:10/13;align-self:end}
+@media(max-width:800px){#kitchen figure:nth-child(1){grid-column:1/-1;grid-row:auto;aspect-ratio:.9}#kitchen figure:nth-child(2){grid-column:1/-1}#kitchen figure:nth-child(3){grid-column:1/8}#kitchen div{grid-column:8/-1}#kitchen h3{font-size:22px}}
+</style>
+<section id="kitchen"><figure><img src="media/wok-sisig.jpg" alt="Sisig cooking in a large pan with red onion and green chili going in" loading="lazy"></figure><figure><img src="media/many-tubs.jpg" alt="Fourteen solo tubs of sisig laid out on a wooden table" loading="lazy"></figure><figure><img src="media/kare-trays.jpg" alt="Two trays of kare-kare ready to go" loading="lazy"></figure><div><h3>Cooked in big pans, finished by hand, tub by tub.</h3></div></section>
+
+<style>
+#cook{position:relative;z-index:2;overflow:clip}#cook .who{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(30px,7vw,120px);align-items:center;padding:clamp(100px,10vw,160px) var(--g) clamp(40px,5vw,80px)}
+#cook .face{height:min(78vh,660px);display:grid;justify-items:center}#cook .face video{height:100%;aspect-ratio:500/720;display:block;-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000),linear-gradient(#0000,#000 3%,#000 95%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000),linear-gradient(#0000,#000 3%,#000 95%,#0000);mask-composite:intersect}#cook p{color:#f3dfd9;font-size:21px}#cook h3{font-size:clamp(28px,3vw,42px);font-weight:300;margin-top:54px}
+#road{--dh:clamp(290px,28vw,420px);--rh:calc(var(--dh)*.88);--pan:calc(var(--dh)*.8);--p:0;position:relative;height:calc(var(--dh) + 50px);margin:0 var(--g)}#road::after,#road::before{content:"";position:absolute;left:0;bottom:44px;z-index:3}#road::after{right:0;height:1px;background:#ffffff40}#road::before{height:3px;margin-bottom:-1px;width:calc(var(--p)*100%);background:#de8b6e}
+#road img{display:block;height:100%}#road .pan{position:absolute;left:0;bottom:46px;width:var(--pan)}#road .pan img{width:100%;height:auto}#road .pan svg{position:absolute;left:32%;bottom:88%;width:36%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;overflow:visible}
+#road .house{position:absolute;z-index:4;right:0;bottom:25px;height:var(--dh);aspect-ratio:862/820}#road .house img{position:absolute;inset:0;width:100%}#road .house img:not(.hi){clip-path:inset(0 0 0 42%)}#road .hi{opacity:0;transition:opacity .45s}#road.here .hi{opacity:1}
+#road .bike{position:absolute;z-index:2;bottom:39px;height:var(--rh);aspect-ratio:748/820;left:calc(var(--pan)*1.02 + var(--p)*(100% - var(--pan)*1.02 - var(--rh)*.912 - var(--dh)*.6));transition:opacity .35s}#road.here .bike{opacity:0}#road .bike>div{height:100%;transform-origin:50% 98%}
+#road .hub{position:absolute;width:12.8%;aspect-ratio:1;border-radius:50%;overflow:hidden;transform:translate(-50%,-50%)}#road .hub i{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#ffffff3d 0 9deg,#0000 22deg 58deg,#ffffff3d 72deg)}#road .hub.back{clip-path:inset(51% 0 0 0)}
+#road .puff{position:absolute;left:3%;bottom:3%;width:9%;aspect-ratio:1;border-radius:50%;background:#e9dcd8;opacity:0}
+#road .steam{opacity:.7}@media(prefers-reduced-motion:no-preference){#road .steam{animation:st 3.2s ease-in-out infinite}@keyframes st{50%{transform:translateY(-6px);opacity:.25}}#road .bike>div{animation:ride .42s ease-in-out infinite alternate}@keyframes ride{from{transform:translateY(0) rotate(-.5deg)}to{transform:translateY(-1.3%) rotate(.6deg)}}#road .hub i{animation:turn .5s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}#road .puff{animation:puff 1.3s ease-out infinite}#road .puff+.puff{animation-delay:.65s}@keyframes puff{0%{opacity:0;transform:scale(.35)}20%{opacity:.4}100%{opacity:0;transform:translate(-190%,-70%) scale(1.7)}}}
+#road ol{position:absolute;inset:auto 0 0;list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;font-size:17px;color:#d9b9b1}#road li{transition:color .3s}#road li.on{color:#fff}#cook .end{height:clamp(50px,7vw,110px)}
+@media(max-width:800px){#cook .who{grid-template-columns:minmax(0,1fr);padding-top:96px}#cook .face{height:112vw;max-height:560px}#cook p{font-size:18px}#cook h3{margin-top:36px}#road{--dh:52vw;--rh:38vw}#road .pan{display:none}#road .bike{left:calc(var(--p)*(100% - var(--rh)*.912 - var(--dh)*.58))}}
+</style>
+<section id="cook" class="dark"><div class="who"><div class="face"><video id="mini" src="media/daniel-cook.mp4" poster="media/daniel-cook.jpg" muted loop playsinline preload="metadata" aria-label="Mini cartoon Daniel holding a tray of sisig"></video></div><div><h2>Daniel Martinez</h2><p>The cook behind Taste 'n Joy.</p><p>Every tub and tray starts in his kitchen. He cooks it, packs it, and makes sure it reaches your door.</p><h3>Delivered door to door</h3><p>You don't need to go out. Write your address in the order, and we confirm the date and the delivery fee with you.</p></div></div>
+<div id="road"><div class="pan"><svg viewBox="0 0 100 50" aria-hidden="true"><path class="steam" d="M20 48c-9-11 9-18 0-32M50 48c-9-11 9-20 0-38M80 48c-9-11 9-18 0-32"/></svg><img src="media/pan.webp" alt="" loading="lazy"></div>
+<div class="house"><img src="media/door.webp" alt="" loading="lazy"><img class="hi" src="media/daniel-door.webp" alt="Mini cartoon Daniel handing over the food at a door" loading="lazy"></div>
+<div class="bike"><div><span class="puff"></span><span class="puff"></span><img src="media/daniel-ride.webp" alt="Mini cartoon Daniel delivering food on a scooter" loading="lazy"><span class="hub back" style="left:24.7%;top:88.7%"><i></i></span><span class="hub" style="left:84.3%;top:89.4%"><i></i></span></div></div>
+<ol><li class="on">Cooked</li><li>On the way</li><li>At your door</li></ol></div><div class="end"></div></section>
+
+<style>
+#words{position:relative;z-index:2;background:#f4f1f0;padding:clamp(104px,10vw,150px) 0 clamp(70px,9vw,140px)}#words .top{padding:0 var(--g);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}#words .top p{color:var(--soft)}.arrows{display:flex;gap:10px}.arrows button{width:54px;height:54px;border:1px solid var(--ox);border-radius:50%;background:none;color:var(--ox);display:grid;place-items:center}.arrows button:hover{background:var(--ox);color:#fff}.arrows svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.arrows [disabled]{opacity:.3;pointer-events:none}
+#tags{display:flex;flex-wrap:wrap;gap:8px 28px;padding:26px var(--g) 0}#tags button{border:0;border-bottom:2px solid transparent;background:none;min-height:44px;padding:0;color:var(--soft)}#tags [aria-pressed=true]{color:var(--ox);border-color:var(--ox);font-weight:500}
+#rail{display:flex;align-items:flex-start;gap:clamp(14px,1.8vw,26px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--g);padding:30px var(--g) 26px;scrollbar-width:none;cursor:grab}#rail::-webkit-scrollbar{display:none}#rail.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+#rail article{flex:0 0 min(400px,84vw);scroll-snap-align:start;background:#fff;padding:26px;display:flex;flex-direction:column;gap:10px}#rail img{width:100%;aspect-ratio:1.15;object-fit:cover;display:block;pointer-events:none}
+.say-c,.say-us{padding:14px 18px;line-height:1.42;max-width:92%;overflow-wrap:anywhere}.say-c{align-self:flex-start;background:#f0e7e4;border-radius:20px 20px 20px 4px}.say-c.big{font-size:22px;max-width:100%}.say-us{align-self:flex-end;background:var(--ox);color:#fff;border-radius:20px 20px 4px 20px}
+#rail .acts{display:flex;gap:22px;flex-wrap:wrap;margin-top:4px}#rail .acts button{border:0;background:none;padding:0;min-height:44px;color:var(--ox);font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.dots{display:flex;gap:5px;padding:19px 18px}.dots i{width:7px;height:7px;border-radius:50%;background:#fff}
+@media(prefers-reduced-motion:no-preference){.dots i{animation:dot 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dot{30%{transform:translateY(-5px)}60%{transform:none}}.new{animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}@keyframes pop{from{transform:scale(.85);opacity:0}}}
+@media(max-width:600px){#words .top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="words"><div class="top"><div><h2>What customers say</h2><p>Real messages sent to Taste 'n Joy. Names are left out for privacy.</p></div><div class="arrows"><button id="prev" aria-label="Previous reviews"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="More reviews"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+<div id="tags" role="group" aria-label="Show reviews"></div><div id="rail" tabindex="0" role="region" aria-label="Customer reviews"></div></section>
+
+<style>
+#order{position:relative;z-index:2;background:#fff;padding:clamp(104px,10vw,150px) var(--g) clamp(70px,9vw,140px)}#order>*{max-width:1240px;margin-inline:auto}#order .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,7vw,120px);margin-top:44px}
+#lines{list-style:none;margin:0;padding:0}#lines li{display:grid;grid-template-columns:minmax(0,1fr) auto 4.4em;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}#lines b{font-weight:500}#lines small{display:block;font-size:16px;color:var(--soft)}#lines strong{font-weight:500;text-align:right}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:2px}.qty button{width:44px;height:44px;border:0;background:none;font-size:21px}.qty output{min-width:1.5em;text-align:center}
+#sum{display:flex;justify-content:space-between;font-size:29px;padding-top:22px}#fee{color:var(--soft);font-size:17px}
+form label{display:block;margin-top:26px;font-size:17px;color:var(--soft)}form label:first-child{margin-top:0}form input,form textarea{display:block;width:100%;min-height:48px;padding:8px 0;border:0;border-bottom:1px solid #24100e80;border-radius:0;background:none;color:var(--ink);font-size:20px}form input:focus,form textarea:focus{outline:0;border-bottom:2px solid var(--ox)}form textarea{min-height:52px;resize:vertical}.err{display:block;color:#b3131a;font-weight:500;font-size:16px}
+#ready{margin-top:34px;padding:28px;background:#f4f1f0}#ready textarea{min-height:270px;margin-top:16px;padding:16px;border:1px solid var(--line);background:#fff;font-size:17px}
+@media(max-width:800px){#order .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="order"><h2>Your order</h2><div class="cols"><div><div id="empty"><p style="margin-top:0">Your order is empty. Choose from the menu to begin.</p><div class="row" style="margin-top:22px"><a class="btn line" href="#menu">View the menu</a></div></div><ul id="lines"></ul><div id="sum" hidden><span>Food total</span><span id="total"></span></div><p id="fee" hidden>Delivery fee is not included. We confirm it with you in chat.</p></div>
+<form id="form" novalidate><label for="f-name">Name<input id="f-name" name="name" autocomplete="name"></label><label for="f-mobile">Mobile number<input id="f-mobile" name="mobile" inputmode="tel" autocomplete="tel"></label><label for="f-email">Email for order updates, optional<input id="f-email" name="email" type="email" autocomplete="email"></label><label for="f-date">Preferred date<input id="f-date" name="date" type="date"></label><label for="f-address">Delivery address<textarea id="f-address" name="address" autocomplete="street-address" rows="1"></textarea></label><label for="f-notes">Notes and allergies, if any<textarea id="f-notes" name="notes" rows="1"></textarea></label>
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;min-height:0"><div class="row"><button class="btn" id="send" style="width:100%">Create order message</button></div><span class="err" id="e-basket" role="alert"></span>
+<p style="font-size:16px;color:var(--soft)">Your details go to Taste 'n Joy to arrange this order.</p><div id="ready" hidden><h3 id="rh"></h3><p id="how"></p><textarea id="msg" readonly aria-label="Order message"></textarea><div class="row" style="margin-top:20px;gap:14px"><button type="button" class="btn" id="copy">Copy message</button><a class="btn line" id="fb" hidden>Open Messenger</a><button type="button" class="btn line" id="fresh">Start a new order</button></div></div></form></div></section>
+
+<style>
+#past{position:relative;z-index:2;background:#f4f1f0;padding:clamp(90px,9vw,140px) var(--g)}#past .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(44px,7vw,120px)}#pasts{list-style:none;margin:30px 0 0;padding:0}#pasts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;padding:22px 0;border-top:1px solid var(--line)}#pasts li:last-child{border-bottom:1px solid var(--line)}#pasts b{font-weight:500}#pasts small{display:block;font-size:16px;color:var(--soft)}
+@media(max-width:800px){#past .in{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){#pasts li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="past"><div class="in"><div><h2>Past orders</h2><p id="nopast">Orders you create on this device are kept here, so you can repeat them.</p><ul id="pasts"></ul></div><div><h3>Keep it on your phone</h3><p><b style="font-weight:500">Android, in Chrome.</b> Open the browser menu, then Add to Home screen.</p><p><b style="font-weight:500">iPhone, in Safari.</b> Tap Share, then Add to Home Screen.</p></div></div></section></main>
+
+<style>footer{position:relative;z-index:2;padding:64px var(--g);display:flex;flex-wrap:wrap;gap:30px 60px;align-items:end}footer img{height:110px}footer p{margin:0}footer div{margin-left:auto;display:flex;gap:34px;flex-wrap:wrap}@media(max-width:800px){footer div{margin-left:0;width:100%}}</style>
+<footer class="dark"><img src="media/wordmark.svg" alt="Taste 'n Joy"><p>Sisig, kare-kare and dinakdakan</p><div><a class="text" href="#menu">Menu</a><a class="text" href="#order">Order</a><a class="text" href="#past">Past orders</a></div></footer>
+
+<script src="shop.js"></script>
+<script src="lang.js"></script>
+<script>
+{
+const S=SHOP,T=S.t,$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],F=$('#form'),keys=['name','mobile','email','date','address','notes'];
+let basket={},past=[],eat=5,dish='sisig',token='',online=!!S.ordersUrl,busy=false,sent='';
+const list=()=>$('#list').innerHTML=Object.entries(S.dishes).map(([d,D])=>`<div class="dish"><div><h3>${D.name}</h3><small>${T(D.about)} ${T(D.note)}</small>${d==='dinakdakan'?`<img src="media/dinakdakan.jpg" alt="${T('Dinakdakan with red onion on a white plate')}" loading="lazy">`:''}</div>${D.sizes.map(s=>`<div class="cell"><button class="btn line" data-add="${d}.${s.id}" ${s.off?'disabled':''} aria-label="${T('Add {dish}, {size}, {price}',{dish:D.name,size:T(s.name).toLowerCase(),price:S.peso(s.price)})}">${S.peso(s.price)}</button><span class="n" data-s="${T(s.name)}" data-note="${s.off?T('Sold out'):D.sizes.length===1?T(s.name):''}"></span></div>`).join('')}</div>`).join('');
+$('#list').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;const k=b.dataset.add,f=S.find(k);basket[k]=Math.min(99,(basket[k]||0)+1);draw();$('#said').textContent=T('Added {dish}, {size}. Food total {price}.',{dish:f.dish.name.toLowerCase(),size:T(f.size.name).toLowerCase(),price:S.peso(S.total(basket))})};
+function plan(){
+  const m=S.suggest(eat),D=S.dishes[dish],o=dish==='sisig'?'kare':'sisig',w=[['party','Party size'],['family','Family size'],['solo','Solo tub']].filter(([k])=>m[k]).map(([k,t])=>k==='solo'&&m[k]>1?T('{n} solo tubs',{n:m[k]}):`${m[k]} ${T(t).toLowerCase()}`);
+  $('#eat').textContent=eat;$('#mix').textContent=`${D.name}: ${w.join(' + ')}`;$('#cost').textContent=T(eat===1?'{price} for 1 person':'{price} for {n} people',{price:S.peso(D.sizes.reduce((t,s)=>t+(m[s.id]||0)*s.price,0)),n:eat});$('#addmix').disabled=D.sizes.some(s=>s.off&&m[s.id]);$('#swap').textContent=T('Show this for {dish}',{dish:S.dishes[o].name.toLowerCase()});
+}
+$('#plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.e)eat=Math.max(1,Math.min(60,eat+ +b.dataset.e));else if(b.id==='swap')dish=dish==='sisig'?'kare':'sisig';else{for(const [s,n] of Object.entries(S.suggest(eat)))if(n)basket[`${dish}.${s}`]=Math.min(99,(basket[`${dish}.${s}`]||0)+n);draw();b.textContent=T('Added');clearTimeout(b.t);b.t=setTimeout(()=>b.textContent=T('Add to order'),1800)}
+  plan();keep()};
+function history(){
+  $('#nopast').textContent=T(past.length?'Saved on this device only.':'Orders you create on this device are kept here, so you can repeat them.');
+  const ul=$('#pasts');ul.replaceChildren(...past.map((o,i)=>{const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small'),t=document.createElement('button');b.textContent=`${o.no?o.no+', ':''}${S.sayDay(o.date)}, ${S.peso(o.total||S.total(o.basket))}${o.status?`. ${T(o.status==='New'?'Waiting for confirmation':o.status)}${o.fee!=null?', '+T('delivery fee {price}',{price:S.peso(o.fee)}):''}`:''}`;s.textContent=Object.entries(o.basket).map(([k,n])=>`${n} x ${S.item(S.find(k))}`).join('; ');t.className='btn line';t.textContent=T('Order this again');t.onclick=()=>{for(const [k,n] of Object.entries(past[i].basket))basket[k]=Math.min(99,(basket[k]||0)+n);draw();$('#order').scrollIntoView()};d.append(b,s);li.append(d,t);return li}));
+}
+function draw(){
+  const ks=Object.keys(basket),n=ks.reduce((t,k)=>t+basket[k],0);$$('.count').forEach(c=>c.textContent=n||'');$('#go').hidden=!n;$('#said').textContent=n?T('Food total {price}',{price:S.peso(S.total(basket))}):'';
+  $$('[data-add]').forEach(b=>{const c=basket[b.dataset.add],s=b.nextElementSibling;s.textContent=c?T('{n} in your order',{n:c}):s.dataset.note});
+  $('#lines').innerHTML=ks.map(k=>{const f=S.find(k),t=S.item(f);return `<li><span><b>${f.dish.name}</b><small>${T(f.size.name)}</small></span><span class="qty"><button data-k="${k}" data-n="-1" aria-label="${T('One less {item}',{item:t})}">−</button><output>${basket[k]}</output><button data-k="${k}" data-n="1" aria-label="${T('One more {item}',{item:t})}">+</button></span><strong>${S.peso(f.size.price*basket[k])}</strong></li>`}).join('');
+  $('#empty').hidden=!!n;$('#sum').hidden=$('#fee').hidden=!n;$('#total').textContent=S.peso(S.total(basket));$('#ready').hidden=true;if(n)$('#e-basket').textContent='';keep();
+}
+$('#lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {k,n}=b.dataset;basket[k]=Math.min(99,basket[k]+ +n);if(basket[k]<1)delete basket[k];draw();document.querySelector(`#lines [data-k="${k}"][data-n="${n}"]`)?.focus()};
+const read=()=>({lang:S.lang,basket,token,sent,past,eat,dish,...Object.fromEntries(keys.map(k=>[k,F.elements[k].value]))});
+function keep(){try{localStorage.setItem('tnj-site',JSON.stringify(read()))}catch{}}
+F.oninput=e=>{const m=$('#e-'+e.target.name);if(m){m.textContent='';e.target.removeAttribute('aria-invalid')}$('#ready').hidden=true;keep()};
+F.onsubmit=e=>{e.preventDefault();const o=read(),er=S.check(o);$('#e-basket').textContent=er.basket||'';
+  keys.forEach(k=>{const el=F.elements[k];let m=el.parentNode.querySelector('.err');if(!m){m=document.createElement('span');m.className='err';m.id='e-'+k;el.after(m);el.setAttribute('aria-describedby',m.id)}m.textContent=er[k]||'';el.setAttribute('aria-invalid',!!er[k])});
+  const bad=keys.find(k=>er[k]);if(bad){F.elements[bad].focus();return}if(er.basket)return;
+  send(o)};
+const done=(o,no)=>{
+  $('#msg').value=S.message(o);if(past[0]?.text!==$('#msg').value){past=[{basket:{...basket},date:o.date,total:S.total(basket),text:$('#msg').value,...(no?{no,token}:{})},...past].slice(0,20);history();keep()}$('#ready').hidden=false;$('#copy').textContent=T('Copy message');$('#rh').textContent=no?T('Order {no} received',{no}):T('One more step');$('#how').textContent=no?T(o.email?"We'll confirm the date and delivery fee by email. You can check its status in Past orders.":"We'll confirm the date and delivery fee on {mobile}. You can check its status in Past orders.",{mobile:o.mobile}):T("Your order isn't sent yet. Copy this message and send it to Taste 'n Joy on Messenger. We'll confirm the date and delivery fee there.");
+  $('#msg').hidden=$('#copy').hidden=!!no;if(no)token='';
+  if(S.messenger&&!no){$('#fb').hidden=false;$('#fb').href='https://m.me/'+encodeURIComponent(S.messenger)}if(no){basket={};draw();$('#ready').hidden=false}$('#ready').scrollIntoView({block:'center'})};
+async function send(o){
+  if(!online)return done(o);if(busy)return;busy=true;const b=$('#send');b.disabled=true;b.textContent=T('Sending');$('#e-basket').textContent='';const sig=JSON.stringify([o.basket,...keys.map(k=>o[k])]);if(!token||sig!==sent){token=crypto.randomUUID();sent=sig}keep();
+  try{const r=await (await fetch(S.ordersUrl,{method:'POST',body:JSON.stringify({...Object.fromEntries(keys.map(k=>[k,o[k]])),basket:o.basket,token,lang:S.lang,website:F.elements.website.value}),signal:AbortSignal.timeout(45000)})).json();
+    if(r.ok){done(o,r.no);$('#fb').hidden=true}else $('#e-basket').textContent=r.error||T('The order could not be sent. Please try again.')}
+  catch{$('#e-basket').textContent=T("We couldn't reach the order system. Check your connection, then press Send order again. It won't be ordered twice.")}
+  busy=false;b.disabled=false;b.textContent=T('Send order')}
+async function sync(){if(!online)return;$('#send').textContent=T('Send order');
+  try{const r=await (await fetch(S.ordersUrl)).json();if(!r.ok)return;S.days=r.days;for(const [k,v] of Object.entries(r.items)){const f=S.find(k);if(f&&v.price>0){f.size.price=v.price;f.size.off=!v.on}}basket=S.clean(basket);list();draw();plan();history();if(!r.open){$('#send').disabled=true;$('#e-basket').textContent=T('We are not taking orders right now.')}}catch{}
+  for(const o of past.filter(o=>o.token&&!/Delivered|Cancelled/.test(o.status)).slice(0,5))try{const r=await (await fetch(`${S.ordersUrl}?token=${encodeURIComponent(o.token)}`)).json();if(r.ok){o.status=r.status;o.fee=r.fee;history();keep()}}catch{}}
+$('#fresh').onclick=()=>{basket={};F.elements.date.value=F.elements.notes.value='';draw();$('#menu').scrollIntoView()};
+$('#copy').onclick=async()=>{$('#copy').textContent=await S.copy($('#msg').value,$('#msg'))?T('Copied'):T('Select the text above to copy')};
+addEventListener('layer',e=>$$('#steps li').forEach((li,i)=>li.classList.toggle('on',i===e.detail)));$('#steps li').classList.add('on');
+const secs=$$('main>section,footer'),bar=()=>{const c=secs.find(e=>{const r=e.getBoundingClientRect();return r.top<=42&&r.bottom>42});if(c){const d=c.classList.contains('dark');$('#top').classList.toggle('on',!d);$('#top').classList.toggle('deep',d&&!['hero','detail','story'].includes(c.id))}};
+const tabs=$$('#tabs a'),where=()=>{let c=0;tabs.forEach((a,i)=>{if(document.querySelector(a.getAttribute('href')).getBoundingClientRect().top<innerHeight*.4)c=i});tabs.forEach((a,i)=>i===c?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};addEventListener('scroll',where,{passive:true});addEventListener('scroll',bar,{passive:true});
+/* ---------- food stories, Daniel and the delivery road: all driven by scrolling ---------- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=v=>Math.min(1,Math.max(0,v)),figs=$$('#story figure'),arts=$$('#story article');
+const lite=innerWidth<700;
+figs.forEach(f=>{const n=S.story[f.dataset.f];if(!n)return;const c=document.createElement('canvas');f.append(c);c.hidden=true;c.width=lite?1080:1440;c.height=c.width*9/16;f.cx=c.getContext('2d');f.at=0;
+  const ids=[];for(let i=1;i<=n;i+=lite?2:1)ids.push(i);if(ids.at(-1)!==n)ids.push(n);f.shots=ids.map(()=>null);
+  f.load=()=>{f.load=null;ids.map((_,j)=>j).sort((p,q)=>(p%8?p%4?p%2?3:2:1:0)-(q%8?q%4?q%2?3:2:1:0)).forEach(j=>{const im=new Image();im.onload=()=>{f.shots[j]=im;f.now=null;if(c.hidden){c.hidden=false;f.querySelector('.last').hidden=true}paint(f)};im.src=`media/story-${f.dataset.f}/${String(ids[j]).padStart(3,'0')}.webp`})}});
+function paint(f){const k=Math.round(f.at*(f.shots.length-1));let im=null;for(let d=0;d<f.shots.length&&!im;d++)im=f.shots[k-d]||f.shots[k+d];if(im&&im!==f.now){f.now=im;f.cx.drawImage(im,0,0,f.cx.canvas.width,f.cx.canvas.height)}}
+let gliding=0;function glide(){gliding=0;let more=false;figs.forEach(f=>{if(!f.shots)return;const d=(f.to??0)-f.at;f.at=calm||Math.abs(d)<.002?f.to??0:f.at+d*.2;if(f.at!==f.to)more=true;paint(f)});if(more)gliding=requestAnimationFrame(glide)}
+const mini=$('#mini');if(!calm)new IntersectionObserver(e=>e[0].isIntersecting?mini.play().catch(()=>{}):mini.pause(),{threshold:.2}).observe(mini);
+let story=-1;function move(){
+  const r=$('#story').getBoundingClientRect(),n=figs.length,p=cl(-r.top/(r.height-innerHeight))*n;
+  if(r.top<innerHeight*2&&r.bottom>-innerHeight)figs.forEach((f,j)=>{const q=cl(p-j),into=j?cl((p-j+.03)/.07):1,away=j<n-1?cl((p-j-1+.1)/.07):0;f.style.setProperty('--in',Math.min(into,1-away));f.load?.();if(f.shots){f.to=calm?1:cl((q-.02)/.74);if(!gliding)gliding=requestAnimationFrame(glide)}});
+  const s=Math.min(n-1,Math.floor(p+.035)),q=cl(p-s),k=Math.min(2,Math.floor(q*3.1));if(s!==story){story=s;arts.forEach((a,j)=>a.classList.toggle('on',j===s))}
+  arts[s].querySelectorAll('dl div').forEach((d,j)=>d.classList.toggle('on',j===k));arts[s].querySelectorAll('.ticks i').forEach((d,j)=>d.style.setProperty('--f',cl(q*3.1-j)));
+  const b=$('#road').getBoundingClientRect(),g=calm?1:cl((innerHeight*1.02-b.bottom)/(innerHeight*.36));$('#road').style.setProperty('--p',g);$('#road').classList.toggle('here',g>.95);$$('#road li').forEach((l,j)=>l.classList.toggle('on',g>=[0,.06,.95][j]));
+}
+addEventListener('scroll',move,{passive:true});addEventListener('resize',move);
+
+/* ---------- real customer messages ---------- */
+// c = customer, u = Taste 'n Joy. Each message is [original, English]. k = filters it belongs to.
+const CHATS=[
+  {k:'again',c:[['Di ako fan ng sisig! Pero ang sarap ng sisig niyo. Definitely we will order again. ❤️',"I'm not a fan of sisig! But your sisig is so good. Definitely we will order again. ❤️"]],u:[['Thankyou so much po! Sa uulitin ulit 🤗','Thank you so much! Until next time 🤗']]},
+  {k:'done family',c:[['Super sarap niya nagustuhan ng family! Nakalimutan ko picturan kasi ubos agad. 🙂','It was so good, the family loved it! I forgot to take a photo because it was gone right away. 🙂']],u:[['HALA HEHE THANKYOUU PO!! SA UULITIN 😊','Oh wow, thank you!! Until next time 😊']],e:[['Yes. Sa uulitin talaga! 🙂','Yes. There will be a next time for sure! 🙂']]},
+  {k:'pic',p:'r-pulutan',c:[['Masarap! Perfect pang pulutan and mapapa kanin ka din. 😋 Hindi tinipid sa ingredients! Reasonable price.',"Delicious! Perfect as pulutan, and it makes you want rice too. 😋 They didn't skimp on the ingredients! Reasonable price."]]},
+  {k:'done again family',c:[['masarap ahh.. naubos yung 3 order namin.. bet ko and ng mga kapatid ko .. sulit ahh.. thanks!! Sa uulitin!!','It is good.. we finished all 3 of our orders.. my siblings and I love it.. worth it.. thanks!! Until next time!!']],u:[['Hehe ubos agad? Salamat. 🙂 message lang if order ulit hehe','Hehe, gone already? Thank you. 🙂 Just message if you want to order again hehe']],e:[['Oo.. ubos agad.. hahaha','Yes.. gone right away.. hahaha']]},
+  {k:'pic',p:'r-psst',c:[['psst ang sarap niya','psst, it is so good']]},
+  {k:'family',c:[['Thank you sa masarap na sisig mo! Natikman rin namin ng kuya ko. Masarap! Salamat! 😀','Thank you for your delicious sisig! My older brother and I tasted it too. Delicious! Thanks! 😀']],u:[['Hello po. Maraming salamat po at pasado po sa taste niyo yung sisig. Thank you very much po talaga. 😊','Hello. Thank you so much, I am glad the sisig passed your taste. Thank you very much, really. 😊']]},
+  {k:'pic',p:'r-hoy',c:[['Hoy! Masarap! Thankyouuuu','Hey! Delicious! Thank youuuu']]},
+  {k:'again',c:[['Yaaas. Order kami ulit next time. 😊','Yaaas. We will order again next time. 😊']],q:[['Pasado ba sa taste niyo? 😁','Did it pass your taste? 😁']]},
+  {k:'pic',p:'r-box',c:[['Order na kayo ng mesherep na sisig!! 😋','Go order this delicious sisig!! 😋']]},
+];
+let tag='all';const open=new Set(),eng=new Set();
+const TAGS=[['all','All'],['done','Finished right away'],['again','Will order again'],['family','For the family'],['pic','With photos']];
+function bubbles(d,i){const en=S.lang==='en'&&eng.has(i),b=(list,cls)=>(list||[]).map(m=>`<div class="${cls}" lang="${en?'en':'tl'}">${m[en?1:0]}</div>`).join('');
+  return (d.p?`<img src="media/${d.p}.jpg" alt="${T('Photo sent by the customer')}" loading="lazy">`:'')+b(d.q,'say-us')+b(d.c,'say-c big')+(open.has(i)?`<div class="new" style="display:contents">${b(d.u,'say-us new')}${b(d.e,'say-c new')}</div>`:'')+`<div class="acts">${d.u&&!open.has(i)?`<button data-r="${i}">${T('See the reply')}</button>`:''}${S.lang==='en'?`<button data-x="${i}" aria-pressed="${en}">${T(en?'Original':'In English')}</button>`:''}</div>`}
+function chats(){
+  $('#tags').innerHTML=TAGS.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===tag}">${T(t)}</button>`).join('');
+  $('#rail').innerHTML=CHATS.map((d,i)=>tag==='all'||d.k.split(' ').includes(tag)?`<article data-i="${i}">${bubbles(d,i)}</article>`:'').join('');ends();
+}
+const rail=$('#rail'),ends=()=>{$('#prev').disabled=rail.scrollLeft<8;$('#next').disabled=rail.scrollLeft>rail.scrollWidth-rail.clientWidth-8},slide=d=>rail.scrollBy({left:d*(rail.firstElementChild?.offsetWidth+20||300),behavior:calm?'auto':'smooth'});
+$('#prev').onclick=()=>slide(-1);$('#next').onclick=()=>slide(1);rail.addEventListener('scroll',ends,{passive:true});addEventListener('resize',ends);
+rail.addEventListener('keydown',e=>{if(e.target===rail&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();slide(e.key==='ArrowRight'?1:-1)}});
+$('#tags').onclick=e=>{const b=e.target.closest('button');if(!b)return;tag=b.dataset.k;rail.scrollLeft=0;chats();$(`#tags [data-k="${tag}"]`).focus()};
+rail.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+(b.dataset.r??b.dataset.x),card=b.closest('article'),again=()=>{card.innerHTML=bubbles(CHATS[i],i)};
+  if(b.dataset.x){eng.has(i)?eng.delete(i):eng.add(i);again();card.querySelector('[data-x]').focus();return}
+  const d=document.createElement('div');d.className='say-us dots';d.setAttribute('role','status');d.setAttribute('aria-label',T("Taste 'n Joy is typing"));d.innerHTML='<i></i><i></i><i></i>';b.closest('.acts').replaceWith(d);setTimeout(()=>{open.add(i);again();card.tabIndex=-1;card.focus({preventScroll:true})},calm?0:1100)};
+let drag=null;rail.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.target.closest('button'))drag={x:e.clientX,l:rail.scrollLeft}});addEventListener('pointermove',e=>{if(drag){rail.classList.add('drag');rail.scrollLeft=drag.l-(e.clientX-drag.x)}});addEventListener('pointerup',()=>{if(drag){drag=null;rail.classList.remove('drag')}});
+
+/* ---------- English and Tagalog ---------- */
+const words=[],attrs=[];{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,n=>n.parentElement.closest('script,style,.lang,#list,#pasts,#lines,#tags,#rail,.count')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT);while(w.nextNode()){const n=w.currentNode,t=n.nodeValue.trim();if(/[a-z]/i.test(t))words.push([n,t,n.nodeValue.split(t)])}
+$$('[aria-label],[alt]').forEach(e=>{if(!e.closest('#list,#lines,#rail,#tags'))for(const a of ['aria-label','alt'])if(e.getAttribute(a))attrs.push([e,a,e.getAttribute(a)])})}
+window.__untranslated=()=>[...words.map(w=>w[1]),...attrs.map(a=>a[2])].filter(t=>!(t in S.tl));
+function speak(l){
+  S.lang=l==='tl'?'tl':'en';document.documentElement.lang=S.lang;$$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.lang));
+  words.forEach(([n,t,[a,z]])=>n.nodeValue=a+T(t)+z);attrs.forEach(([e,a,t])=>e.setAttribute(a,T(t)));
+  $$('form .err').forEach(e=>e.textContent='');if(online)$('#send').textContent=T('Send order');list();draw();plan();history();chats();move();
+}
+$('.lang').onclick=e=>{const b=e.target.closest('button');if(b){speak(b.dataset.l);keep()}};
+function start(d){try{d=d&&d.basket?d:JSON.parse(localStorage.getItem('tnj-site')||'{}')}catch{d={}}basket=S.clean(d.basket);past=(Array.isArray(d.past)?d.past:[]).map(o=>({...o,basket:S.clean(o.basket)})).filter(o=>typeof o.date==='string'&&Object.keys(o.basket).length);token=typeof d.token==='string'?d.token:'';sent=typeof d.sent==='string'?d.sent:'';eat=Math.max(1,Math.min(60,d.eat|0||5));dish=d.dish==='kare'?'kare':'sisig';F.elements.date.min=S.isoDay(1);keys.forEach(k=>{if(typeof d[k]==='string')F.elements[k].value=d[k]});if(F.elements.date.value&&F.elements.date.value<S.isoDay(1))F.elements.date.value='';speak(d.lang);if(!S.customerEmails){const e=F.elements.email;e.value='';e.parentNode.style.display='none'}bar();where();move();sync()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>read());hot?.ready?hot.ready(start):start(hot?.data);
+if('serviceWorker' in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{}); // offline use on your own hosting
+}
+</script>
+<script type="module" src="scene.js"></script>
+</body></html>
