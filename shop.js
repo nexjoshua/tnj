@@ -2,7 +2,9 @@
 window.SHOP = {
   messenger: '',   // Facebook page username, e.g. 'tastenjoyph'. Turns on the "Open Messenger" button.
   ordersUrl: 'https://script.google.com/macros/s/AKfycbyZ16IheAh4shBmziXH6_TQ4cz2cyhI9bJQM8cDgS9urpcw3pvRUtF4IxvFHNhZXQ8/exec',   // Google Apps Script web app address, ending in /exec. Turns on "Send order".
-  customerEmails: false, // true asks customers for an email address and sends them order updates. false: only you get emails.
+  supabaseUrl: 'https://sufqwmifdllqmuqbgfuv.supabase.co',  // Supabase Project URL, for the owners' Google sign-in on admin.html
+  supabaseKey: 'sb_publishable_53vVCllSZD9e0Q_-lOf7Zg_9Qzwy-WK',  // Supabase publishable (anon) key. Never the secret or service_role key.
+  customerEmails: true, // true asks customers for an email address and sends them order updates. false: only you get emails.
   // Scroll animations: how many pictures are in media/story-sisig/ and so on (001.webp, 002.webp ...). 0 shows the photo.
   story: { sisig: 48, kare: 48 },
   dishes: {
