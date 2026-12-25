@@ -2,7 +2,13 @@
 // {n}-style names in braces are filled in by the page: keep them as they are.
 SHOP.tl = {
   // header and tabs
-  "Our food": "Mga putahe", "Menu": "Menu", "Daniel": "Si Daniel", "Reviews": "Mga puna", "Past orders": "Mga dating order", "Owner sign in": "Sign in ng may-ari", "Order": "Umorder", "Home": "Simula", "Past": "Dati",
+  "Our food": "Mga putahe", "Menu": "Menu", "Daniel": "Si Daniel", "Reviews": "Mga puna", "Past orders": "Mga dating order", "Owner sign in": "Sign in ng may-ari",
+  // customer account
+  "Sign in": "Mag-sign in", "Sign out": "Mag-sign out", "Signing in": "Nagsa-sign in", "Continue with Google": "Magpatuloy gamit ang Google", "Signed in as {email}": "Naka-sign in bilang {email}", "Your account, {email}": "Account mo, {email}", "Paid": "Bayad na",
+  "Sign in to see all your orders on any phone or computer. We only use your name and email for your orders.": "Mag-sign in para makita ang lahat ng order mo sa kahit anong cellphone o computer. Ginagamit lang namin ang pangalan at email mo para sa mga order mo.",
+  "You can order without an account.": "Puwede kang umorder nang walang account.", "Sign in to keep your orders": "Mag-sign in para maitago ang mga order mo", "No orders yet. The orders you send will be kept here.": "Wala pang order. Dito itatago ang mga ipapadala mong order.",
+  "Google sign-in doesn't work inside this app. Open tastenjoy.nxsvn.com in Chrome or Safari to sign in. You can still order here.": "Hindi gumagana ang Google sign-in sa loob ng app na ito. Buksan ang tastenjoy.nxsvn.com sa Chrome o Safari para mag-sign in. Puwede ka pa ring umorder dito.",
+  "Google sign-in didn't finish. Try again.": "Hindi natapos ang Google sign-in. Subukan ulit.", "Please sign in again to see your orders.": "Mag-sign in ulit para makita ang mga order mo.", "Your orders couldn't be loaded. Check your connection.": "Hindi ma-load ang mga order mo. Tingnan ang connection mo.", "Order": "Umorder", "Home": "Simula", "Past": "Dati",
   "Taste 'n Joy, back to top": "Taste 'n Joy, balik sa itaas", "Quick links": "Mga shortcut", "Language": "Wika",
   // hero
   "Sisig and": "Sisig at", "kare-kare": "kare-kare", ", by the tub or by the tray": ", isang tub man o isang buong tray",
