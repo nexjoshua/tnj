@@ -23,6 +23,7 @@ window.SHOP = {
   S.peso = n => '₱' + n.toLocaleString('en-PH');
   S.find = key => { const [d, s] = key.split('.'), dish = S.dishes[d], size = dish?.sizes.find(x => x.id === s); return size && { dish, size, dishId: d }; };
   S.clean = b => Object.fromEntries(Object.entries(b || {}).filter(([k, n]) => S.find(k) && !S.find(k).size.off && n > 0).map(([k, n]) => [k, Math.min(99, n | 0)]));
+  S.known = b => Object.fromEntries(Object.entries(b || {}).filter(([k, n]) => S.find(k) && n > 0)); // past orders keep dishes that are sold out today
   S.total = b => Object.entries(b).reduce((t, [k, n]) => t + S.find(k).size.price * n, 0);
   S.isoDay = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
   S.sayDay = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(S.lang === 'tl' ? 'fil-PH' : 'en-PH', { weekday: 'long', month: 'long', day: 'numeric' }); };
